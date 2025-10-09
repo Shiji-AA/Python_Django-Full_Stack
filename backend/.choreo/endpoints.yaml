@@ -1,10 +1,10 @@
 version: 0.2
 services:
   - name: "Django Backend"
+    type: REST
+    context: /
+    networkVisibility: Public
     ports:
       - port: 8000
         targetPort: 8000
         protocol: HTTP
-    networkVisibility: Public
-    type: REST
-    context: /
