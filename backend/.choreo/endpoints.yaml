@@ -1,8 +1,10 @@
-version: 0.1
-
-endpoints:
-  - name: "REST API"
-    port: 8000
-    type: REST
+version: 0.2
+services:
+  - name: "Django Backend"
+    ports:
+      - port: 8000
+        targetPort: 8000
+        protocol: HTTP
     networkVisibility: Public
+    type: REST
     context: /
