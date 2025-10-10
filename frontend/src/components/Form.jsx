@@ -1,62 +1,62 @@
-import { useState } from 'react'
-import api from '../api'
-import { useNavigate } from 'react-router-dom'
-import { ACCESS_TOKEN,REFRESH_TOKEN } from '../constants'
-import "../styles/Form.css"
-import LoadingIndicator from './LoadingIndicator'
+import { useState } from "react";
+import api from "../api";
 
-function Form({route,method}) {
-const [username,setUsername]=useState("")
-const [password,setPassword]=useState("")
-const[loading,setLoading]=useState(false)
-const navigate=useNavigate()
+function Form({ route, method }) {
+  const [formData, setFormData] = useState({
+    username: "",
+    password: "",
+  });
+  const [message, setMessage] = useState("");
 
- const name = method === "login" ? "Login" : "Register";
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
 
-const handleSubmit=async(e)=>{
-    setLoading(true)
-    e.preventDefault()
-
-    try{
-        const res=await api.post(route, {username,password})
-        if (method==="login"){
-            localStorage.setItem(ACCESS_TOKEN,res.data.access)
-             localStorage.setItem(REFRESH_TOKEN,res.data.refresh)
-             navigate("/")
-        }else{
-            navigate("/login")
-        }
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await api.post(`/${route}`, formData);
+      console.log(res.data);
+      setMessage("✅ Registered successfully!");
+    } catch (error) {
+      console.error(error.response?.data || error.message);
+      setMessage("❌ Registration failed");
     }
-    catch(error){
-        alert(error)
-    }
-    finally{
-        setLoading(false)
-    }
+  };
+
+  return (
+    <div className="max-w-md mx-auto p-6 bg-white rounded-2xl shadow-md">
+      <h2 className="text-xl font-bold mb-4 text-center">
+        {method === "register" ? "Register" : "Login"}
+      </h2>
+      <form onSubmit={handleSubmit}>
+        <input
+          name="username"
+          placeholder="Username"
+          className="border w-full p-2 mb-3 rounded"
+          value={formData.username}
+          onChange={handleChange}
+          required
+        />
+        <input
+          name="password"
+          type="password"
+          placeholder="Password"
+          className="border w-full p-2 mb-3 rounded"
+          value={formData.password}
+          onChange={handleChange}
+          required
+        />
+        <button
+          type="submit"
+          className="w-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700"
+        >
+          Submit
+        </button>
+      </form>
+      {message && <p className="text-center mt-3">{message}</p>}
+    </div>
+  );
 }
 
-
-
- return  <form onSubmit={handleSubmit} className='form-container'>
-           <h1>{name}</h1> 
-           <input 
-           className='form-input'
-           type="text"
-           value={username}
-           onChange={(e)=> setUsername(e.target.value)}
-           placeholder='Username'           
-           />
-              <input 
-           className='form-input'
-           type="password"
-           value={password}
-           onChange={(e)=> setPassword(e.target.value)}
-           placeholder='Password'           
-           />
-
-            {loading && <LoadingIndicator/>}
-
-           <button className='form-button' type ="submit">Submit</button>
- </form>
-}
-export default Form
+export default Form;
